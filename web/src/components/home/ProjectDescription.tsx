@@ -14,6 +14,7 @@ export function ProjectDescription({ project }: ProjectDescriptionProps) {
   const [dirty, setDirty] = useState(false)
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     if (!dirty) setValue(project.description)
   }, [project.description, dirty])
 

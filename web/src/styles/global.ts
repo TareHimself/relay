@@ -1,5 +1,6 @@
 import { css } from '@linaria/core'
 
+/** @public Linaria needs a name to emit these styles */
 export const globals = css`
   :global() {
     @keyframes relay-fade-in {

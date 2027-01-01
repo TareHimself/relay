@@ -16,7 +16,7 @@ import { StoreError } from '../core/errors'
 import { git } from './import-git'
 import { migrationsFolder, type RelayStore } from './relay-store'
 
-export const BACKUP_FORMAT = 2
+const BACKUP_FORMAT = 2
 const LEGACY_FORMAT = 1
 
 export interface BackupManifest {
@@ -52,7 +52,7 @@ export function backupFileName(now = new Date()): string {
   return `relay-${stamp(now)}.tgz`
 }
 
-export const BACKUP_FILE_PATTERN = /^relay-\d{8}-\d{6}\.tgz$/
+const BACKUP_FILE_PATTERN = /^relay-\d{8}-\d{6}\.tgz$/
 
 async function* walk(root: string, dir = root): AsyncGenerator<string> {
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
@@ -63,6 +63,7 @@ async function* walk(root: string, dir = root): AsyncGenerator<string> {
 }
 
 function pipeToFile(source: tar.Pack, outPath: string): Promise<void> {
+  // oxlint-disable-next-line no-shadow
   return new Promise((resolve, reject) => {
     const out = createWriteStream(outPath)
     out.on('finish', resolve).on('error', reject)
@@ -102,6 +103,7 @@ function safeEntryPath(dest: string, name: string): string {
 }
 
 function extractArchive(file: string, dest: string): Promise<void> {
+  // oxlint-disable-next-line no-shadow
   return new Promise((resolve, reject) => {
     const extract = tar.extract()
     const fail = (error: unknown) => {

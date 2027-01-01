@@ -1,0 +1,63 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: pnpm build
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: pnpm typecheck
+      - name: Lint, limits and imports
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+      - name: Unused code
+        if: ${{ !cancelled() }}
+        run: pnpm exec knip
+      - name: Copied code
+        if: ${{ !cancelled() }}
+        run: pnpm exec jscpd --baseline .jscpd-baseline.json --fail-on-new-clones=0 src web/src e2e checks
+      - name: Formatting
+        if: ${{ !cancelled() }}
+        run: pnpm format:check
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: pnpm test --reporter=default --reporter=junit --outputFile.junit=.charter/local/tests.xml
+      - name: Browser tests
+        if: ${{ !cancelled() }}
+        run: pnpm e2e
+      - name: One test by name
+        if: ${{ !cancelled() }}
+        run: node checks/story.mjs web/src/lib/timeAgo.test.ts "timeAgo"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: browser-test-traces
+          path: test-results
+          if-no-files-found: ignore

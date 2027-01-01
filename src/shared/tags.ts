@@ -36,5 +36,5 @@ export const tagsInput = z.object({
   ifRevision: z.string().optional(),
 })
 
-export const tagCountSchema = z.object({ tag: z.string(), count: z.number() })
+const tagCountSchema = z.object({ tag: z.string(), count: z.number() })
 export type TagCount = z.infer<typeof tagCountSchema>

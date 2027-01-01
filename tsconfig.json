@@ -15,5 +15,11 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "e2e/**/*.ts", "playwright.config.ts"]
+  "include": [
+    "src/**/*.ts",
+    "e2e/**/*.ts",
+    "checks/**/*.ts",
+    "playwright.config.ts",
+    "oxlint.config.ts"
+  ]
 }

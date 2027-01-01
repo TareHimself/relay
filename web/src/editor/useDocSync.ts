@@ -46,6 +46,7 @@ export function useDocSync(page: Page) {
     }
     if (isDirty()) {
       conflict.current = true
+      // oxlint-disable-next-line react/set-state-in-effect
       setStatus('conflict')
     } else {
       adopt(latest)

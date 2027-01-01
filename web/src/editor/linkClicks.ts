@@ -50,7 +50,7 @@ export function linkUrlAt(view: EditorView, pos: number): string | null {
   return null
 }
 
-export function internalPath(href: string): string | null {
+function internalPath(href: string): string | null {
   if (href.startsWith('#')) return href
   try {
     const url = new URL(href, window.location.href)

@@ -24,7 +24,7 @@ import {
 } from '../shared/requests'
 import { searchQuery } from '../shared/search'
 import { tagsInput } from '../shared/tags'
-import { agentInstructionsInput, projectInstructionsInput } from '../shared/agentInstructions'
+import { agentInstructionsInput } from '../shared/agentInstructions'
 import { tokenInput } from '../shared/tokens'
 import { backupFileName, withBackupLock, writeBackup } from '../store/backup'
 import type { RelayStore } from '../store/relay-store'
@@ -242,7 +242,7 @@ export function createApp(store: RelayStore) {
     c.json({ text: workspace(c).projectInstructions(c.req.param('projectId')) }),
   )
   api.put('/projects/:projectId/instructions', async (c) => {
-    const { text } = projectInstructionsInput.parse(await c.req.json())
+    const { text } = agentInstructionsInput.parse(await c.req.json())
     return c.json({ text: workspace(c).setProjectInstructions(c.req.param('projectId'), text) })
   })
   api.get('/projects/:projectId/export', async (c) => {

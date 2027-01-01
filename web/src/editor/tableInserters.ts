@@ -7,7 +7,7 @@ function wrapOf(target: EventTarget | null): HTMLElement | null {
   return target.closest<HTMLElement>('[data-tablev2-from]')
 }
 
-export function keepInsertersWhileInside(target: EventTarget | null): void {
+function keepInsertersWhileInside(target: EventTarget | null): void {
   const wrap = wrapOf(target)
   if (!wrap) return
   for (const button of wrap.querySelectorAll<HTMLElement>(':scope > .cm-table-inserter')) {
