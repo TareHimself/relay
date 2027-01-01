@@ -1,3 +1,4 @@
+import { openFenceAfter } from '../shared/fences'
 import type { OutlineEntry } from '../shared/pages'
 import { StoreError } from './errors'
 
@@ -13,10 +14,9 @@ function headingsOf(markdown: string): Heading[] {
   let fence: string | null = null
   let offset = 0
   for (const line of markdown.split('\n')) {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]?.[0]
-    if (marker) {
-      fence = fence === null ? marker : fence === marker ? null : fence
-    } else if (fence === null) {
+    const before = fence
+    fence = openFenceAfter(before, line)
+    if (before === null && fence === null) {
       const match = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line)
       if (match?.[1] !== undefined && match[2] !== undefined) {
         found.push({

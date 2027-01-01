@@ -16,6 +16,8 @@ import { linkKinds } from './linkKinds'
 import { rawHtml } from './rawHtml'
 import { svgBlock } from './svgBlock'
 import { tableInserters } from './tableInserters'
+import { markdownBlock } from './markdownBlock'
+import { markdownBlockCaret } from './markdownBlockCaret'
 import { noWritingAssistant } from './writingAssistants'
 
 interface EditorExtensionsInput {
@@ -43,6 +45,8 @@ export function editorExtensions(input: EditorExtensionsInput): MarkdownExtensio
     rawHtml,
     blockWrappers,
     choiceCards,
+    markdownBlock,
+    markdownBlockCaret,
     linkClicks(input.onOpenPath),
   ]
 }

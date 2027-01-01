@@ -98,6 +98,9 @@ importers:
       '@codemirror/language':
         specifier: ^6.12.4
         version: 6.12.4
+      '@codemirror/language-data':
+        specifier: ^6.5.2
+        version: 6.5.2
       '@codemirror/state':
         specifier: ^6.7.6
         version: 6.7.6
@@ -113,6 +116,12 @@ importers:
       '@latentic/live-markdown':
         specifier: ^0.4.2
         version: 0.4.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@lezer/common':
+        specifier: ^1.5.2
+        version: 1.5.2
+      '@lezer/markdown':
+        specifier: ^1.7.2
+        version: 1.7.2
       '@linaria/core':
         specifier: ^8.2.0
         version: 8.2.0

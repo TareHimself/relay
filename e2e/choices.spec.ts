@@ -120,6 +120,7 @@ test('the + buttons of a table in a card or block are whole', async ({ page }) =
   const bodies = {
     card: `- ( ) One\n\n  ${table}\n\n- ( ) Two`,
     'single card': `- ( ) One\n\n  ${table}`,
+    block: `\`\`\`md\n${table.replaceAll('\n  ', '\n')}\n\`\`\``,
   }
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
