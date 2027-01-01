@@ -4,6 +4,8 @@ import { countColumn, type EditorState, type Line } from '@codemirror/state'
 
 export type SyntaxNode = ReturnType<typeof syntaxTree>['topNode']
 
+const CODE = 'FencedCode'
+const MARKDOWN = 'MarkdownBlock'
 const MARKDOWN_TAB = 4
 const FENCE_LINE = /^(\s*)(`{3,}|~{3,})/
 
@@ -24,7 +26,7 @@ export interface CodeBlock {
   lines: CodeLine[]
 }
 
-function parsedTree(state: EditorState) {
+export function parsedTree(state: EditorState) {
   return ensureSyntaxTree(state, state.doc.length, 50) ?? syntaxTree(state)
 }
 
@@ -40,20 +42,22 @@ function fenceInfo(state: EditorState, node: { from: number; to: number }): Fenc
 }
 
 export function fencedCodeAt(state: EditorState, pos: number): FenceInfo | null {
+  const innerToOuter: FenceInfo[] = []
   for (let node = parsedTree(state).resolveInner(pos, -1); node.parent; node = node.parent) {
-    if (node.name === 'FencedCode') return fenceInfo(state, node)
+    const info = node.name === CODE || node.name === MARKDOWN ? fenceInfo(state, node) : null
+    if (info) innerToOuter.push(info)
   }
-  return null
+  return innerToOuter.find(({ closing }) => closing) ?? innerToOuter[0] ?? null
 }
 
 export function fencedBlocks(state: EditorState): FenceInfo[] {
   const blocks: FenceInfo[] = []
   parsedTree(state).iterate({
     enter(node) {
-      if (node.name !== 'FencedCode') return
+      if (node.name !== CODE && node.name !== MARKDOWN) return
       const info = fenceInfo(state, node)
       if (info) blocks.push(info)
-      return false
+      return node.name === MARKDOWN
     },
   })
   return blocks
@@ -95,7 +99,7 @@ export function codeBlocks(state: EditorState): CodeBlock[] {
   const blocks: CodeBlock[] = []
   parsedTree(state).iterate({
     enter({ name, node }) {
-      if (name !== 'FencedCode') return
+      if (name !== CODE) return
       blocks.push({ language: languageOf(state, node), lines: linesOf(state, node) })
       return false
     },

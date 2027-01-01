@@ -1,14 +1,20 @@
 import { markdown } from '@codemirror/lang-markdown'
-import { EditorSelection, EditorState } from '@codemirror/state'
+import { EditorSelection, EditorState, type Extension } from '@codemirror/state'
 import { describe, expect, it } from 'vitest'
 import { codeBlockExit, type ExitTrigger } from './codeBlockExit'
+import { pageMarkdown } from './markdownBlockSyntax'
 
-function run(doc: string, cursor: number | string, trigger: ExitTrigger) {
+function run(
+  doc: string,
+  cursor: number | string,
+  trigger: ExitTrigger,
+  language: Extension = markdown(),
+) {
   const head = typeof cursor === 'number' ? cursor : doc.indexOf(cursor) + cursor.length
   const state = EditorState.create({
     doc,
     selection: EditorSelection.cursor(head),
-    extensions: [markdown()],
+    extensions: [language],
   })
   const spec = codeBlockExit(state, trigger)
   if (!spec) return null
@@ -28,6 +34,16 @@ describe('codeBlockExit', () => {
   it('handles language tags with symbols', () => {
     const doc = '```c++\nasync def\nsecond line\n```\n\nafter'
     expect(run(doc, 'second line', 'force')?.head).toBe(doc.indexOf('\n\nafter') + 1)
+  })
+
+  it('leaves the Markdown block around a code block without an end', () => {
+    const doc = '```md\ntext\n```js\ncode\n```\nafter\n\nend'
+    for (const trigger of ['arrow-down', 'force'] as const)
+      expect(run(doc, 'code', trigger, pageMarkdown)?.doc).toBe(doc.replace('\nafter', '\n\nafter'))
+    const emptyLine = doc.replace('code', 'code\n')
+    expect(run(emptyLine, 'code\n', 'enter', pageMarkdown)?.doc).toBe(
+      doc.replace('\nafter', '\n\nafter'),
+    )
   })
 
   it('adds a trailing line when the block ends the document', () => {

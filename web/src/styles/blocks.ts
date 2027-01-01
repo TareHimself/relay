@@ -3,7 +3,7 @@ import { css } from '@linaria/core'
 /** @public Linaria needs a name to emit these styles */
 export const blocks = css`
   :global() {
-    .cm-editor-host .relay-choice {
+    .cm-editor-host :is(.relay-choice, .relay-md-frame) {
       --gap-below: 6px;
       position: relative;
       z-index: 0;
@@ -14,7 +14,10 @@ export const blocks = css`
     .cm-editor-host .relay-choice[data-single='true'] {
       padding-left: 8px;
     }
-    .cm-editor-host .relay-choice::before {
+    .cm-editor-host .relay-md-frame {
+      padding: 0 14px;
+    }
+    .cm-editor-host :is(.relay-choice, .relay-md-frame)::before {
       content: '';
       position: absolute;
       z-index: -1;
@@ -43,10 +46,10 @@ export const blocks = css`
       display: flow-root;
       text-indent: 0;
     }
-    .cm-editor-host .relay-choice > .relay-choice {
+    .cm-editor-host .relay-choice > :is(.relay-choice, .relay-md-frame) {
       margin: 0 6px;
     }
-    .cm-editor-host .relay-choice > .relay-choice:last-child {
+    .cm-editor-host .relay-choice > :is(.relay-choice, .relay-md-frame):last-child {
       --gap-below: 18px;
     }
     .cm-editor-host .cm-editor .relay-choice > .relay-choice-line.cm-fenced-code {
@@ -58,7 +61,7 @@ export const blocks = css`
       > .relay-choice-line.cm-fenced-code {
       margin-left: 6px;
     }
-    .cm-editor-host .cm-editor .relay-choice > .cm-table-wrap {
+    .cm-editor-host .cm-editor :is(.relay-choice, .relay-md-frame) > .cm-table-wrap {
       margin: 0 6px 0 -18px;
       padding-left: 24px;
     }
@@ -125,6 +128,32 @@ export const blocks = css`
       color: var(--muted);
       font-size: 0.8125rem;
       font-weight: 500;
+    }
+    .cm-editor-host .cm-editor .relay-md-open {
+      position: relative;
+      margin: 0 -13px;
+      padding: 10px 6px 4px;
+      text-indent: 8px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--font-code);
+      font-size: var(--size-table-head);
+    }
+    .cm-editor-host .cm-editor .relay-md-open + .cm-line:not(.cm-fenced-code, .relay-choice-title) {
+      padding-top: 8px;
+    }
+    .cm-editor-host .relay-md-language {
+      cursor: pointer;
+    }
+    .cm-editor-host .relay-md-open .relay-copy {
+      top: 9px;
+    }
+    .cm-editor-host .cm-editor .relay-md-close.relay-md-close {
+      height: calc(var(--gap-below) + 10px);
+      padding: 0;
+      overflow: hidden;
+      font-size: 0;
+      line-height: 0;
     }
   }
 `

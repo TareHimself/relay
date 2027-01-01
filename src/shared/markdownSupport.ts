@@ -15,6 +15,11 @@ export const MARKDOWN_SUPPORT = {
     { feature: 'Tables', syntax: 'GFM pipe tables, with optional alignment row' },
     { feature: 'Code blocks', syntax: 'Fenced with a language label, e.g. ```ts' },
     {
+      feature: 'Markdown blocks',
+      syntax:
+        'Fenced block with the language markdown or md, rendered as a document in a frame. Its headings stay out of the page outline. If it holds code blocks, use more backticks outside than inside, e.g. ````markdown around ```ts. Use the language text to show Markdown source.',
+    },
+    {
       feature: 'Mermaid diagrams',
       syntax: 'Fenced block with the language mermaid, rendered as a live diagram',
     },

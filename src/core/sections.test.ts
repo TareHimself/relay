@@ -64,6 +64,11 @@ describe('replaceSection', () => {
     expect(replaceSection(fenced, 'Real', 'x')).toBe('## Real\n\nx\n')
   })
 
+  it('ignores headings after a shorter fence inside a longer one', () => {
+    const nested = '## Real\n\n````md\n```\ncode\n```\n## Real\n```\ncode\n```\n````\n\n## Next\n'
+    expect(replaceSection(nested, 'Real', 'x')).toBe('## Real\n\nx\n\n## Next\n')
+  })
+
   it('refuses missing and duplicate headings and returns the current text', () => {
     expect(() => replaceSection(doc, 'Nope', 'x')).toThrowError(/not found/)
     expect(() => replaceSection('## A\n\n1\n\n## A\n\n2\n', 'A', 'x')).toThrowError(

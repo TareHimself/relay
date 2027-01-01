@@ -1,3 +1,5 @@
+import { openFenceAfter } from '@shared/fences'
+
 export interface OutlineItem {
   level: number
   title: string
@@ -5,7 +7,6 @@ export interface OutlineItem {
 }
 
 const HEADING = /^(#{1,6})[ \t]+(.+?)[ \t]*#*[ \t]*$/
-const FENCE = /^\s*(`{3,}|~{3,})/
 
 function plainTitle(raw: string): string {
   return raw
@@ -19,11 +20,9 @@ export function outlineOf(text: string): OutlineItem[] {
   let fence: string | null = null
   let offset = 0
   for (const line of text.split('\n')) {
-    const marker = FENCE.exec(line)?.[1]
-    if (fence === null && marker) fence = marker
-    else if (fence !== null && marker && marker[0] === fence[0] && marker.length >= fence.length)
-      fence = null
-    else if (fence === null) {
+    const before = fence
+    fence = openFenceAfter(before, line)
+    if (before === null && fence === null) {
       const match = HEADING.exec(line)
       const title = match ? plainTitle(match[2] ?? '') : ''
       if (match && title) items.push({ level: match[1]!.length, title, from: offset })
