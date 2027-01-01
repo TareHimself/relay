@@ -1,0 +1,131 @@
+{
+  "commands": {
+    "build": "pnpm build",
+    "types": "pnpm typecheck",
+    "lint": "pnpm lint",
+    "unused": "pnpm exec knip",
+    "size": "pnpm exec jscpd --baseline .jscpd-baseline.json --fail-on-new-clones=0 src web/src e2e checks",
+    "test": [
+      "pnpm test --reporter=default --reporter=junit --outputFile.junit=.charter/local/tests.xml",
+      {
+        "run": "pnpm e2e",
+        "onlyForContracts": true
+      }
+    ],
+    "story": "node checks/story.mjs {file} \"{name}\""
+  },
+  "folders": [
+    {
+      "path": "src/shared",
+      "names": ["@shared"],
+      "holds": "types and rules used by server and web",
+      "mayImport": []
+    },
+    {
+      "path": "src/db",
+      "holds": "database schema and connection",
+      "mayImport": []
+    },
+    {
+      "path": "src/core",
+      "holds": "page, section and thread logic",
+      "mayImport": ["src/shared"]
+    },
+    {
+      "path": "src/auth",
+      "holds": "accounts, tokens, access",
+      "mayImport": ["src/shared", "src/core", "src/db", "src/store"]
+    },
+    {
+      "path": "src/store",
+      "holds": "reading and writing SQLite, backup",
+      "mayImport": ["src/shared", "src/core", "src/db", "src/auth"]
+    },
+    {
+      "path": "src/mcp",
+      "holds": "the MCP tools",
+      "mayImport": ["src/shared", "src/core", "src/store", "src/http", "src"]
+    },
+    {
+      "path": "src/http",
+      "holds": "the REST API",
+      "mayImport": ["src/shared", "src/core", "src/store", "src/auth", "src/mcp", "src"]
+    },
+    {
+      "path": "src",
+      "holds": "entry point, CLI, workspace.ts",
+      "mayImport": ["src/shared", "src/core", "src/store", "src/auth", "src/http"]
+    },
+    {
+      "path": "web",
+      "holds": "build settings of the web app",
+      "mayImport": []
+    },
+    {
+      "path": "web/src/styles",
+      "holds": "global styles",
+      "mayImport": []
+    },
+    {
+      "path": "web/src/lib",
+      "holds": "small helpers",
+      "mayImport": ["src/shared"]
+    },
+    {
+      "path": "web/src/api",
+      "holds": "calls to the server",
+      "mayImport": ["src/shared"]
+    },
+    {
+      "path": "web/src/stores",
+      "holds": "UI state",
+      "mayImport": ["web/src/editor"]
+    },
+    {
+      "path": "web/src/editor",
+      "holds": "the markdown editor",
+      "mayImport": ["src/shared", "web/src/api", "web/src/stores"]
+    },
+    {
+      "path": "web/src/components",
+      "holds": "everything drawn on screen",
+      "mayImport": ["src/shared", "web/src/api", "web/src/lib", "web/src/stores", "web/src/editor"]
+    },
+    {
+      "path": "web/src/routes",
+      "holds": "one file per page",
+      "mayImport": [
+        "src/shared",
+        "web/src/api",
+        "web/src/lib",
+        "web/src/stores",
+        "web/src/components"
+      ]
+    },
+    {
+      "path": "web/src",
+      "holds": "web entry point",
+      "mayImport": ["web/src/api", "web/src/styles", "web/src/routes", "web/src/components"]
+    },
+    {
+      "path": "e2e",
+      "holds": "browser tests",
+      "mayImport": []
+    }
+  ],
+  "importsCheckedBy": "lint",
+  "limits": {
+    "complexity": "lint",
+    "nesting": "lint",
+    "functionLength": "lint",
+    "fileLength": "lint",
+    "arguments": "lint",
+    "fields": {
+      "missing": "oxlint has no rule for it"
+    },
+    "copies": "size"
+  },
+  "testPaths": ["e2e", "checks", "src/**/*.test.ts", "web/src/**/*.test.ts"],
+  "testReport": ".charter/local/tests.xml",
+  "timeoutSeconds": 600
+}

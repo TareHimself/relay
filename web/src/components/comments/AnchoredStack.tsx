@@ -63,6 +63,7 @@ export function AnchoredStack({ items, wide }: AnchoredStackProps) {
   }, [])
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     setKnown((current) =>
       current.size === items.length && items.every((item) => current.has(item.id))
         ? current
@@ -72,6 +73,7 @@ export function AnchoredStack({ items, wide }: AnchoredStackProps) {
 
   useLayoutEffect(() => {
     if (!wide) return
+    // oxlint-disable-next-line react/set-state-in-effect
     layout(items)
     const observer = new ResizeObserver(() => layout(items))
     for (const element of elements.current.values()) observer.observe(element)

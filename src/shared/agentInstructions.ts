@@ -38,5 +38,4 @@ export const agentInstructionsSchema = z.object({
 })
 export type AgentInstructions = z.infer<typeof agentInstructionsSchema>
 
-export const projectInstructionsInput = agentInstructionsInput
 export const projectInstructionsSchema = z.object({ text: z.string() })

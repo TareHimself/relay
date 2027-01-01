@@ -17,7 +17,7 @@ export const pageSummarySchema = z.object({
 })
 export const pageSchema = pageSummarySchema.extend({ body: z.string() })
 
-export const versionKindSchema = z.enum(['create', 'edit', 'rename', 'tags', 'restore', 'delete'])
+const versionKindSchema = z.enum(['create', 'edit', 'rename', 'tags', 'restore', 'delete'])
 export const historyEntrySchema = z.object({
   id: z.string(),
   kind: versionKindSchema,

@@ -38,8 +38,8 @@ export const migrationsFolder = ['../../drizzle', '../drizzle']
   .map((candidate) => fileURLToPath(new URL(candidate, import.meta.url)))
   .find((folder) => existsSync(folder))!
 
-export const AUTOSAVE_IDLE_SECONDS = 180
-export const AUTOSAVE_MAX_SECONDS = 1800
+const AUTOSAVE_IDLE_SECONDS = 180
+const AUTOSAVE_MAX_SECONDS = 1800
 
 export interface EventFilter {
   since?: string | undefined

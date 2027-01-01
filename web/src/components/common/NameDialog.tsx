@@ -30,6 +30,7 @@ function NameForm({
   const [value, setValue] = useState(initialValue ?? '')
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     if (opened) setValue(initialValue ?? '')
   }, [opened, initialValue])
 

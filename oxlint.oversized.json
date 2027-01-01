@@ -1,0 +1,79 @@
+{
+  "src/auth/password.ts": {
+    "max-params": 5
+  },
+  "src/cli.ts": {
+    "complexity": 24,
+    "max-lines-per-function": 135
+  },
+  "src/core/threads.ts": {
+    "max-params": 5
+  },
+  "src/http/app.ts": {
+    "max-lines-per-function": 318
+  },
+  "src/http/login.test.ts": {
+    "max-lines-per-function": 101
+  },
+  "src/mcp/mcp.test.ts": {
+    "max-lines": 432,
+    "max-lines-per-function": 327
+  },
+  "src/mcp/server.ts": {
+    "max-lines": 438,
+    "max-lines-per-function": 368
+  },
+  "src/store/backup.test.ts": {
+    "max-lines-per-function": 182
+  },
+  "src/store/import-git.ts": {
+    "complexity": 27,
+    "max-lines-per-function": 179
+  },
+  "src/store/relay-store.test.ts": {
+    "max-lines-per-function": 182
+  },
+  "src/store/relay-store.ts": {
+    "max-lines": 723,
+    "max-params": 5
+  },
+  "src/store/thread-service.ts": {
+    "max-params": 5
+  },
+  "web/src/api/queries.ts": {
+    "max-lines": 452
+  },
+  "web/src/components/comments/MentionTextarea.tsx": {
+    "max-lines-per-function": 135
+  },
+  "web/src/components/comments/ThreadCard.tsx": {
+    "max-lines-per-function": 102
+  },
+  "web/src/components/doc/DiagramLightbox.tsx": {
+    "max-lines-per-function": 128
+  },
+  "web/src/components/doc/DocView.tsx": {
+    "complexity": 21,
+    "max-lines": 436,
+    "max-lines-per-function": 307
+  },
+  "web/src/components/doc/VersionsDrawer.tsx": {
+    "complexity": 32,
+    "max-lines-per-function": 163
+  },
+  "web/src/components/layout/DocList.tsx": {
+    "max-lines-per-function": 110
+  },
+  "web/src/components/layout/ProjectSwitcher.tsx": {
+    "max-lines-per-function": 113
+  },
+  "web/src/editor/LinkHoverCard.tsx": {
+    "max-lines-per-function": 147
+  },
+  "web/src/editor/useDocSync.ts": {
+    "max-lines-per-function": 119
+  },
+  "web/src/routes/ProjectHome.tsx": {
+    "max-lines-per-function": 111
+  }
+}

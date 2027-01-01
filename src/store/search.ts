@@ -24,7 +24,7 @@ export function matchExpression(query: string): string | null {
   return terms.map((word, index) => `"${word}"${index === terms.length - 1 ? '*' : ''}`).join(' ')
 }
 
-export function trigramExpression(query: string): string | null {
+function trigramExpression(query: string): string | null {
   const terms = words(query).filter((word) => word.length >= 3)
   if (terms.length === 0) return null
   return terms.map((word) => `"${word}"`).join(' ')

@@ -14,7 +14,7 @@ function days(value: string | undefined, fallback: number): number {
   return value && Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
-export function scheduleThinning(
+function scheduleThinning(
   store: RelayStore,
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
