@@ -1,6 +1,9 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
-import type { EditorState, Line } from '@codemirror/state'
+import { countColumn, type EditorState, type Line } from '@codemirror/state'
 
+type SyntaxNode = ReturnType<typeof syntaxTree>['topNode']
+
+const MARKDOWN_TAB = 4
 const FENCE_LINE = /^(\s*)(`{3,}|~{3,})/
 
 export interface FenceInfo {
@@ -8,6 +11,16 @@ export interface FenceInfo {
   closing: Line | null
   marker: string
   to: number
+}
+
+interface CodeLine {
+  number: number
+  text: string
+}
+
+export interface CodeBlock {
+  language: string
+  lines: CodeLine[]
 }
 
 function parsedTree(state: EditorState) {
@@ -39,6 +52,50 @@ export function fencedBlocks(state: EditorState): FenceInfo[] {
       if (node.name !== 'FencedCode') return
       const info = fenceInfo(state, node)
       if (info) blocks.push(info)
+      return false
+    },
+  })
+  return blocks
+}
+
+function languageOf(state: EditorState, block: SyntaxNode): string {
+  const info = block.getChild('CodeInfo')
+  return info ? state.sliceDoc(info.from, info.to).split(/\s/, 1).join('').toLowerCase() : ''
+}
+
+function columnOf({ text, from }: Line, pos: number): number {
+  return countColumn(text, MARKDOWN_TAB, pos - from)
+}
+
+function withoutIndent(line: Line, from: number, to: number, column: number): string {
+  let start = from
+  while (
+    start < to &&
+    /[ \t]/.test(line.text[start - line.from]!) &&
+    columnOf(line, start) < column
+  )
+    start += 1
+  return line.text.slice(start - line.from, to - line.from)
+}
+
+function linesOf(state: EditorState, block: SyntaxNode): CodeLine[] {
+  const fenceColumn = columnOf(state.doc.lineAt(block.from), block.from)
+  const textByLine = new Map<number, string>()
+  for (const { from, to } of block.getChildren('CodeText')) {
+    for (let start = from; start <= to; start = state.doc.lineAt(start).to + 1) {
+      const line = state.doc.lineAt(start)
+      textByLine.set(line.number, withoutIndent(line, start, Math.min(to, line.to), fenceColumn))
+    }
+  }
+  return [...textByLine].map(([number, text]) => ({ number, text }))
+}
+
+export function codeBlocks(state: EditorState): CodeBlock[] {
+  const blocks: CodeBlock[] = []
+  parsedTree(state).iterate({
+    enter({ name, node }) {
+      if (name !== 'FencedCode') return
+      blocks.push({ language: languageOf(state, node), lines: linesOf(state, node) })
       return false
     },
   })

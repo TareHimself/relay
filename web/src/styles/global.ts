@@ -109,6 +109,19 @@ export const globals = css`
       line-height: 1.5625rem;
       font-variant-ligatures: none;
     }
+    .cm-editor-host .cm-editor .cm-fenced-code.relay-diff-added {
+      background: var(--diff-added);
+    }
+    .cm-editor-host .cm-editor .cm-fenced-code.relay-diff-removed {
+      background: var(--diff-removed);
+    }
+    .cm-editor-host .relay-diff-hunk {
+      color: var(--code-function);
+    }
+    .cm-editor-host .relay-diff-header {
+      color: var(--muted);
+      font-weight: 600;
+    }
     .cm-editor-host .cm-fenced-code:not(.cm-fenced-code + .cm-fenced-code) {
       padding-top: calc(var(--relay-block-gap) + 0.7em);
       clip-path: inset(

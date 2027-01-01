@@ -5,6 +5,7 @@ import { commentedCells } from './commentedCells'
 import { commentsExtension } from './commentsExtension'
 import { diagramDone } from './diagramDone'
 import { diagramZoom } from './diagramZoom'
+import { diffLines } from './diffLines'
 import { finishedTasks } from './finishedTasks'
 import { headingPlaceholder } from './headingPlaceholder'
 import { headingShortcut } from './headingShortcut'
@@ -31,6 +32,7 @@ export function editorExtensions(input: EditorExtensionsInput): MarkdownExtensio
     finishedTasks,
     codeBlockExitKeys,
     codeBlockCopy,
+    diffLines,
     diagramDone,
     diagramZoom(input.onZoomDiagram),
     svgBlock,
