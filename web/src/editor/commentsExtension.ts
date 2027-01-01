@@ -35,7 +35,7 @@ function buildMarks(marks: readonly CommentMark[]): DecorationSet {
     marks
       .filter((mark) => mark.to > mark.from)
       .map((mark) =>
-        Decoration.mark({ class: classFor(mark), commentId: mark.id }).range(mark.from, mark.to),
+        Decoration.mark({ class: classFor(mark), comment: mark }).range(mark.from, mark.to),
       ),
     true,
   )
@@ -53,12 +53,16 @@ const marksField = StateField.define<DecorationSet>({
   provide: (field) => EditorView.decorations.from(field),
 })
 
-export function markRanges(state: EditorState): Map<string, TextRange> {
-  const ranges = new Map<string, TextRange>()
+export function shownMarks(state: EditorState): CommentMark[] {
+  const shown: CommentMark[] = []
   state.field(marksField).between(0, state.doc.length, (from, to, value) => {
-    ranges.set(value.spec.commentId as string, { from, to })
+    shown.push({ ...(value.spec.comment as CommentMark), from, to })
   })
-  return ranges
+  return shown
+}
+
+export function markRanges(state: EditorState): Map<string, TextRange> {
+  return new Map(shownMarks(state).map(({ id, from, to }) => [id, { from, to }]))
 }
 
 export function commentsExtension(bridge: EditorBridge): MarkdownExtension {

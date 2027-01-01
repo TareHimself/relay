@@ -21,27 +21,16 @@ import {
   useResolveThread,
   useThreads,
 } from '../../api/queries'
-import { DRAFT_ID, commentsExtension, markRanges } from '../../editor/commentsExtension'
-import { codeBlockCopy } from '../../editor/codeBlockCopy'
-import { codeBlockExitKeys } from '../../editor/codeBlockExit'
-import { diagramDone } from '../../editor/diagramDone'
-import { diagramZoom } from '../../editor/diagramZoom'
+import { DRAFT_ID, markRanges } from '../../editor/commentsExtension'
 import { DocEditor } from '../../editor/DocEditor'
-import { headingPlaceholder } from '../../editor/headingPlaceholder'
+import { editorExtensions } from '../../editor/editorExtensions'
 import { linkDraftFromSelection } from '../../editor/link'
-import { headingShortcut } from '../../editor/headingShortcut'
 import { CellCommentBar } from '../../editor/CellCommentBar'
 import { LinkHoverCard } from '../../editor/LinkHoverCard'
-import { rawHtml } from '../../editor/rawHtml'
-import { linkClicks } from '../../editor/linkClicks'
-import { linkKinds } from '../../editor/linkKinds'
-import { svgBlock } from '../../editor/svgBlock'
-import { tableInserters } from '../../editor/tableInserters'
 import { DiagramLightbox } from './DiagramLightbox'
 import { SelectionBar } from '../../editor/SelectionBar'
 import { draftFromSelection } from '../../editor/selectionDraft'
 import { useCommentLayout } from '../../editor/useCommentLayout'
-import { noWritingAssistant } from '../../editor/writingAssistants'
 import { useDocSync } from '../../editor/useDocSync'
 import { useEditorBridge } from '../../editor/useEditorBridge'
 import { useGutterRoom } from '../../editor/useGutterRoom'
@@ -132,21 +121,12 @@ export function DocView({ page, projectName }: DocViewProps) {
     useOutlineStore.getState().setGutter(gutterRoom)
   }, [gutterRoom])
   const extensions = useMemo(
-    () => [
-      commentsExtension(bridge),
-      noWritingAssistant,
-      headingShortcut,
-      headingPlaceholder,
-      codeBlockExitKeys,
-      codeBlockCopy,
-      diagramDone,
-      diagramZoom(setZoomedDiagram),
-      svgBlock,
-      tableInserters,
-      linkKinds,
-      rawHtml,
-      linkClicks((path) => void navigate(path)),
-    ],
+    () =>
+      editorExtensions({
+        bridge,
+        onZoomDiagram: setZoomedDiagram,
+        onOpenPath: (path) => void navigate(path),
+      }),
     [bridge, navigate],
   )
   const wide = useMediaQuery('(min-width: 62em)') ?? true

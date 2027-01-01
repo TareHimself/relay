@@ -13,7 +13,7 @@ import { SearchSpotlight } from '../search/SearchSpotlight'
 import { Sidebar } from './Sidebar'
 
 const surround = css`
-  background: var(--relay-surround);
+  background: var(--surround);
 `
 const reopen = css`
   position: fixed;

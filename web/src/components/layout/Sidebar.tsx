@@ -18,7 +18,7 @@ const Column = styled.div`
   gap: 8px;
   height: 100%;
   padding: 12px;
-  background: var(--mantine-color-default-hover);
+  background: var(--sidebar);
 `
 
 const footerLink = css`

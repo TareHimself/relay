@@ -1,3 +1,4 @@
+import type { EditorState } from '@codemirror/state'
 import type { EditorView } from '@codemirror/view'
 import type { CommentDraft } from '../stores/uiStore'
 
@@ -26,6 +27,14 @@ function textOffset(cell: Element, container: Node, offset: number): number {
   return probe.toString().length
 }
 
+export function cellSource(state: EditorState, cellFrom: number): string {
+  return state
+    .sliceDoc(cellFrom, state.doc.lineAt(cellFrom).to)
+    .split(/(?<!\\)\|/, 1)
+    .join('')
+    .trimEnd()
+}
+
 export function cellSelection(view: EditorView): CellSelection | null {
   const selection = window.getSelection()
   if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null
@@ -35,13 +44,7 @@ export function cellSelection(view: EditorView): CellSelection | null {
   if (!cell || !cell.contains(range.endContainer) || !view.dom.contains(cell)) return null
 
   const cellFrom = Number((cell as HTMLElement).dataset.cellFrom)
-  const line = view.state.doc.lineAt(cellFrom)
-  const raw = view.state
-    .sliceDoc(cellFrom, line.to)
-    .split(/(?<!\\)\|/, 1)
-    .join('')
-    .trimEnd()
-  const offsets = rawOffsets(raw)
+  const offsets = rawOffsets(cellSource(view.state, cellFrom))
   const text = cell.textContent ?? ''
   const cellLength = offsets.length - 1
   if (text.length !== cellLength) return null
