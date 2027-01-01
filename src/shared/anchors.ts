@@ -41,11 +41,19 @@ function contextScore(
   )
 }
 
+const withoutTicks = (text: string) => text.replaceAll(/([([])[xX]([)\]])/g, '$1 $2')
+
 export function resolveAnchor(
-  text: string,
-  anchor: Pick<Anchor, 'exact' | 'prefix' | 'suffix'>,
+  page: string,
+  quote: Pick<Anchor, 'exact' | 'prefix' | 'suffix'>,
   hint: number,
 ): TextRange | null {
+  const text = withoutTicks(page)
+  const anchor = {
+    exact: withoutTicks(quote.exact),
+    prefix: withoutTicks(quote.prefix),
+    suffix: withoutTicks(quote.suffix),
+  }
   const ranked = occurrences(text, anchor.exact)
     .map((from) => ({
       from,

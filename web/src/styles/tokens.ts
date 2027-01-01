@@ -26,6 +26,7 @@ export const tokens = css`
       --code-chip: rgb(25 55 15 / 0.1);
       --diff-added: rgb(30 160 80 / 0.16);
       --diff-removed: rgb(220 50 40 / 0.13);
+      --choice-picked: rgb(30 122 76 / 0.08);
       --selection: #c3e3d1;
       --mark: rgb(255 215 58 / 0.3);
       --mark-edge: #e0b200;
@@ -81,6 +82,7 @@ export const tokens = css`
       --code-chip: rgb(164 187 175 / 0.1);
       --diff-added: rgb(60 190 110 / 0.2);
       --diff-removed: rgb(240 90 80 / 0.2);
+      --choice-picked: rgb(92 196 140 / 0.12);
       --selection: #2c5a43;
       --mark: rgb(191 147 8 / 0.3);
       --mark-active: rgb(190 153 19 / 0.5);

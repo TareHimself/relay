@@ -14,6 +14,7 @@ import { App } from './App'
 import { AuthGate } from './components/auth/AuthGate'
 import './styles/tokens'
 import './styles/global'
+import './styles/blocks'
 import { cssVariablesResolver, theme } from './styles/mantineTheme'
 
 const signedOut = (error: unknown, query: { queryKey: readonly unknown[] }) => {
