@@ -23,6 +23,18 @@ describe('resolveAnchor', () => {
     expect(resolveAnchor(edited, anchor, 22)).toEqual({ from, to: from + 3 })
   })
 
+  it('follows the quote after a choice or checkbox in it is ticked', () => {
+    for (const [open, ticked] of [
+      ['- ( ) One', '- (x) One'],
+      ['- [ ] One', '- [X] One'],
+    ]) {
+      const quote = { exact: open!, prefix: '- ( ) Zero\n', suffix: '' }
+      const found = { from: 11, to: 20 }
+      expect(resolveAnchor(`- (x) Zero\n${ticked}`, quote, 0)).toEqual(found)
+      expect(resolveAnchor(`- ( ) Zero\n${open}`, { ...quote, exact: ticked! }, 0)).toEqual(found)
+    }
+  })
+
   it('returns null when the quote is gone', () => {
     expect(resolveAnchor('nothing here', anchor, 0)).toBeNull()
   })

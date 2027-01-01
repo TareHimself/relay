@@ -7,6 +7,11 @@ export const MARKDOWN_SUPPORT = {
       syntax: '**bold**, *italic*, ~~strikethrough~~, `inline code`',
     },
     { feature: 'Lists', syntax: '-, 1., and task lists with - [ ] / - [x]' },
+    {
+      feature: 'Choices',
+      syntax:
+        'A list whose items start with - ( ), shown as cards where the reader picks one. The picked one reads - (x). Indent text, tables and code under an option by 2 spaces to put them in its card. End its first line with [recommended] to label it. All options in one list belong to one question, so put text between two questions. A single option shows an Agree button.',
+    },
     { feature: 'Tables', syntax: 'GFM pipe tables, with optional alignment row' },
     { feature: 'Code blocks', syntax: 'Fenced with a language label, e.g. ```ts' },
     {

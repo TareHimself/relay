@@ -1,4 +1,6 @@
 import type { MarkdownExtension } from '@latentic/live-markdown'
+import { blockWrappers } from './blockWrappers'
+import { choiceCards } from './choiceCards'
 import { codeBlockCopy } from './codeBlockCopy'
 import { codeBlockExitKeys } from './codeBlockExit'
 import { commentedCells } from './commentedCells'
@@ -39,6 +41,8 @@ export function editorExtensions(input: EditorExtensionsInput): MarkdownExtensio
     tableInserters,
     linkKinds,
     rawHtml,
+    blockWrappers,
+    choiceCards,
     linkClicks(input.onOpenPath),
   ]
 }

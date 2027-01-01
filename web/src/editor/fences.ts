@@ -1,7 +1,8 @@
 import { ensureSyntaxTree, syntaxTree } from '@codemirror/language'
+import type { TextRange } from '@shared/anchors'
 import { countColumn, type EditorState, type Line } from '@codemirror/state'
 
-type SyntaxNode = ReturnType<typeof syntaxTree>['topNode']
+export type SyntaxNode = ReturnType<typeof syntaxTree>['topNode']
 
 const MARKDOWN_TAB = 4
 const FENCE_LINE = /^(\s*)(`{3,}|~{3,})/
@@ -106,4 +107,26 @@ export function codeOf(state: EditorState, fence: FenceInfo): string {
   const start = fence.opening.to + 1
   const end = fence.closing ? fence.closing.from - 1 : fence.to
   return start >= end ? '' : state.sliceDoc(start, end)
+}
+
+function quotePrefix(text: string, depth: number): string {
+  return new RegExp(String.raw`^(?:[ \t]*>[ \t]?){0,${depth}}`).exec(text)![0]
+}
+
+function indentOf(line: Line, quoteDepth: number, column: number): TextRange {
+  const from = line.from + quotePrefix(line.text, quoteDepth).length
+  let to = from
+  while (/[ \t]/.test(line.text[to - line.from] ?? '') && columnOf(line, to) < column) to += 1
+  return { from, to }
+}
+
+export function indentsBelow({ doc }: EditorState, start: number, end: number): TextRange[] {
+  const title = doc.lineAt(start)
+  const lastLine = doc.lineAt(end)
+  const quoteDepth = title.text.slice(0, start - title.from).split('>').length - 1
+  const column = columnOf(title, start)
+  const indents: TextRange[] = []
+  for (let number = title.number + 1; number <= lastLine.number; number += 1)
+    indents.push(indentOf(doc.line(number), quoteDepth, column))
+  return indents
 }

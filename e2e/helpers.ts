@@ -96,3 +96,14 @@ export async function addThread(page: Page, pageId: string, anchorText: string, 
   })
   expect(response.ok()).toBe(true)
 }
+
+export async function openBody(page: Page, body: string) {
+  const { project, pages } = await seed(page, [{ title: 'A page', body }])
+  const id = pages[0]!.id
+  await openDoc(page, project.id, id)
+  const saved = async () => {
+    const response = await page.request.get(`/api/pages/${id}`)
+    return ((await response.json()) as { body: string }).body.trim()
+  }
+  return { id, saved }
+}
