@@ -1,6 +1,9 @@
-import { MantineProvider, createTheme } from '@mantine/core'
+import { MantineProvider } from '@mantine/core'
 import '@mantine/core/styles.css'
 import '@mantine/spotlight/styles.css'
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/inter/wght-italic.css'
+import '@fontsource-variable/jetbrains-mono/wght.css'
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -9,9 +12,10 @@ import { keys } from './api/queries'
 import { ApiError } from './api/http'
 import { App } from './App'
 import { AuthGate } from './components/auth/AuthGate'
+import './styles/tokens'
 import './styles/global'
+import { cssVariablesResolver, theme } from './styles/mantineTheme'
 
-const theme = createTheme({ primaryColor: 'green', defaultRadius: 'md' })
 const signedOut = (error: unknown, query: { queryKey: readonly unknown[] }) => {
   const isSignInCheck = query.queryKey[0] === keys.whoami[0]
   if (!isSignInCheck && error instanceof ApiError && error.status === 401) {
@@ -25,7 +29,11 @@ const queryClient: QueryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={theme} defaultColorScheme="auto">
+    <MantineProvider
+      theme={theme}
+      cssVariablesResolver={cssVariablesResolver}
+      defaultColorScheme="auto"
+    >
       <QueryClientProvider client={queryClient}>
         <AuthGate>
           <BrowserRouter>

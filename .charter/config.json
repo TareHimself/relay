@@ -125,6 +125,16 @@
     },
     "copies": "size"
   },
+  "rules": [
+    {
+      "name": "colours only in the tokens file",
+      "pattern": "#[0-9a-fA-F]{6}\\b|#[0-9a-fA-F]{3}\\b|rgba?\\(|hsla?\\(",
+      "instead": "a colour name from web/src/styles/tokens.ts",
+      "why": "light and dark mode must change together",
+      "in": ["web/src"],
+      "except": ["web/src/styles/tokens.ts"]
+    }
+  ],
   "testPaths": ["e2e", "checks", "src/**/*.test.ts", "web/src/**/*.test.ts"],
   "testReport": ".charter/local/tests.xml",
   "timeoutSeconds": 600

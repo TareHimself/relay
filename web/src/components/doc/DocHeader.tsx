@@ -37,7 +37,7 @@ export function DocTitle({ projectName, title }: DocTitleProps) {
   return (
     <div style={{ paddingInlineStart: 6 }}>
       <Eyebrow>{projectName}</Eyebrow>
-      <Title order={1} style={{ fontSize: 40, letterSpacing: '-0.02em' }}>
+      <Title order={1} style={{ fontSize: 'var(--size-title)', letterSpacing: '-0.02em' }}>
         {title}
       </Title>
     </div>

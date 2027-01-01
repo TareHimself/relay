@@ -13,6 +13,8 @@
     "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/jetbrains-mono": "^6.0.2",
     "@latentic/live-markdown": "^0.4.2",
     "@linaria/core": "^8.2.0",
     "@linaria/react": "^8.2.0",

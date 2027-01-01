@@ -88,3 +88,11 @@ export function mcpClient(page: Page, token: string) {
   }
   return { rpc, call }
 }
+
+export async function addThread(page: Page, pageId: string, anchorText: string, body: string) {
+  const response = await page.request.post(`/api/pages/${pageId}/threads`, {
+    headers,
+    data: { anchorText, body },
+  })
+  expect(response.ok()).toBe(true)
+}

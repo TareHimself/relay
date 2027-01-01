@@ -12,42 +12,55 @@ export const globals = css`
       }
     }
     :root {
-      --relay-surround: var(--mantine-color-gray-0);
       --relay-block-gap: 12px;
-      --relay-mark-active: rgba(255, 212, 59, 0.65);
-      --cds-background: var(--mantine-color-body);
-      --cds-text-primary: var(--mantine-color-text);
-      --cds-text-secondary: var(--mantine-color-dimmed);
-      --cds-text-error: var(--mantine-color-red-text);
-      --cds-link-primary: var(--mantine-color-anchor);
-      --cds-icon-primary: var(--mantine-color-text);
-      --cds-icon-secondary: var(--mantine-color-dimmed);
-      --cds-border-subtle-01: var(--mantine-color-default-border);
-      --cds-border-subtle-02: var(--mantine-color-default-border);
-      --cds-border-interactive: var(--mantine-primary-color-filled);
-      --cds-focus: var(--mantine-primary-color-filled);
-      --cds-highlight: var(--mantine-primary-color-light);
-      --cds-layer-01: var(--mantine-color-default-hover);
-      --cds-layer-hover-01: var(--mantine-color-default-border);
-      --cds-layer-accent-01: var(--mantine-color-default-border);
-      --cds-layer-accent-hover-01: var(--mantine-color-default-border);
-      --cds-support-error: var(--mantine-color-red-filled);
-      --cds-support-success: var(--mantine-color-green-filled);
-    }
-    :root[data-mantine-color-scheme='dark'] {
-      --relay-surround: var(--mantine-color-dark-8);
-      --relay-mark-active: rgba(255, 212, 59, 0.38);
+      --cds-body-01-font-family: var(--font-text);
+      --cds-code-01-font-family: var(--font-code);
+      --md-code-keyword: var(--code-keyword);
+      --md-code-string: var(--code-string);
+      --md-code-comment: var(--code-comment);
+      --md-code-literal: var(--code-value);
+      --md-code-attribute: var(--code-value);
+      --md-code-function: var(--code-function);
+      --md-code-property: var(--code-function);
+      --md-code-type: var(--code-type);
+      --md-code-variable: var(--code-variable);
+      --md-code-tag: var(--code-variable);
+      --md-code-regexp: var(--code-pattern);
+      --md-code-invalid: var(--danger);
+      --cds-background: var(--page);
+      --cds-text-primary: var(--text);
+      --cds-text-secondary: var(--muted);
+      --cds-text-error: var(--danger);
+      --cds-link-primary: var(--accent);
+      --cds-icon-primary: var(--text);
+      --cds-icon-secondary: var(--muted);
+      --cds-border-subtle-01: var(--border);
+      --cds-border-subtle-02: var(--border);
+      --cds-border-interactive: var(--accent);
+      --cds-focus: var(--accent);
+      --cds-highlight: var(--selection);
+      --cds-layer-01: var(--block);
+      --cds-layer-hover-01: var(--hover);
+      --cds-layer-accent-01: var(--block);
+      --cds-layer-accent-hover-01: var(--hover);
+      --cds-support-error: var(--danger);
+      --cds-support-success: var(--accent);
     }
     .mantine-Spotlight-action[data-selected],
     .mantine-Spotlight-action:hover {
-      background: var(--mantine-color-default-hover);
-      color: var(--mantine-color-text);
+      background: var(--hover);
+      color: var(--text);
     }
     :root[data-mantine-color-scheme='dark'] .cm-mermaid-block > svg {
       filter: invert(0.92) hue-rotate(180deg);
     }
     body {
       margin: 0;
+    }
+    @media (max-width: 48em) {
+      .mantine-Input-input.mantine-Input-input {
+        font-size: var(--size-input-phone);
+      }
     }
     .cm-editor-host {
       display: block;
@@ -69,18 +82,43 @@ export const globals = css`
       margin: 0;
     }
     .cm-editor-host .cm-editor .cm-line {
-      line-height: 1.65;
+      font-size: var(--size-reading);
+      line-height: var(--line-reading);
+    }
+    .cm-editor-host .cm-editor .cm-heading--1 {
+      font-size: var(--size-heading-1);
+    }
+    .cm-editor-host .cm-editor .cm-heading--2 {
+      font-size: var(--size-heading-2);
+    }
+    .cm-editor-host .cm-editor .cm-heading--3 {
+      font-size: var(--size-heading-3);
+    }
+    .cm-editor-host .cm-editor .cm-heading--4 {
+      font-size: var(--size-heading-4);
+    }
+    .cm-editor-host .cm-editor .cm-footnote-def {
+      font-size: calc(var(--size-reading) * 0.875);
+    }
+    .cm-editor-host .cm-editor.cm-editor:not(.cm-focused) .cm-scroller .cm-selectionBackground {
+      background: var(--border-strong);
+    }
+    .cm-editor-host .cm-editor .cm-fenced-code {
+      background: var(--code-block);
+      font-size: var(--size-code);
+      line-height: 1.5625rem;
+      font-variant-ligatures: none;
     }
     .cm-editor-host .cm-fenced-code:not(.cm-fenced-code + .cm-fenced-code) {
       padding-top: calc(var(--relay-block-gap) + 0.7em);
       clip-path: inset(
-        var(--relay-block-gap) 0 0 0 round var(--mantine-radius-md) var(--mantine-radius-md) 0 0
+        var(--relay-block-gap) 0 0 0 round var(--radius-block) var(--radius-block) 0 0
       );
     }
     .cm-editor-host .cm-fenced-code:not(:has(+ .cm-fenced-code)) {
       padding-bottom: calc(var(--relay-block-gap) + 0.15em);
       clip-path: inset(
-        0 0 var(--relay-block-gap) 0 round 0 0 var(--mantine-radius-md) var(--mantine-radius-md)
+        0 0 var(--relay-block-gap) 0 round 0 0 var(--radius-block) var(--radius-block)
       );
     }
     .cm-editor-host .cm-fenced-code {
@@ -96,21 +134,21 @@ export const globals = css`
       height: 24px;
       padding: 0;
       border: 0;
-      border-radius: var(--mantine-radius-sm);
+      border-radius: var(--radius-control);
       background: transparent;
-      color: var(--mantine-color-dimmed);
+      color: var(--muted);
       font-size: inherit;
       line-height: 1;
       cursor: pointer;
       opacity: 0.7;
     }
     .cm-editor-host .relay-copy:hover {
-      background: var(--mantine-color-default-hover);
-      color: var(--mantine-color-text);
+      background: var(--hover);
+      color: var(--text);
       opacity: 1;
     }
     .cm-editor-host .relay-copy[data-state='copied'] {
-      color: var(--mantine-color-green-text);
+      color: var(--accent);
       opacity: 1;
     }
     .cm-editor-host .relay-done {
@@ -122,10 +160,10 @@ export const globals = css`
       gap: 4px;
       height: 24px;
       padding: 0 10px 0 8px;
-      border: 1px solid var(--mantine-color-default-border);
+      border: 1px solid var(--border);
       border-radius: 999px;
-      background: var(--mantine-color-body);
-      color: var(--mantine-color-text);
+      background: var(--page);
+      color: var(--text);
       font: inherit;
       font-size: 0.75rem;
       font-weight: 500;
@@ -133,7 +171,7 @@ export const globals = css`
       cursor: pointer;
     }
     .cm-editor-host .relay-done:hover {
-      background: var(--mantine-color-default-hover);
+      background: var(--hover);
     }
     .cm-editor-host .relay-zoom {
       position: absolute;
@@ -157,7 +195,7 @@ export const globals = css`
       opacity: 1;
     }
     .cm-editor-host .relay-zoom:hover {
-      color: var(--mantine-color-text);
+      color: var(--text);
     }
     .relay-lightbox {
       position: relative;
@@ -169,7 +207,7 @@ export const globals = css`
       cursor: grab;
       display: grid;
       place-items: center;
-      background: var(--mantine-color-body);
+      background: var(--page);
     }
     .relay-lightbox[data-dragging] {
       cursor: grabbing;
@@ -188,9 +226,13 @@ export const globals = css`
     :root[data-mantine-color-scheme='dark'] .relay-lightbox__diagram > svg {
       filter: invert(0.92) hue-rotate(180deg);
     }
+    .cm-editor-host .cm-editor .cm-inline-code {
+      background: var(--code-chip);
+      font-variant-ligatures: none;
+    }
     .cm-editor-host .cm-inline-code,
     .cm-editor-host .cm-highlight {
-      border-radius: var(--mantine-radius-sm);
+      border-radius: var(--radius-control);
     }
     .cm-editor-host .cm-editor .cm-mermaid-block {
       margin: 0;
@@ -199,25 +241,53 @@ export const globals = css`
     .cm-editor-host .cm-image-widget,
     .cm-editor-host .cm-mermaid-block,
     .cm-editor-host .cm-image-menu {
-      border-radius: var(--mantine-radius-md);
+      border-radius: var(--radius-block);
     }
-    .cm-editor-host .cm-table-widget {
+    .cm-editor-host .cm-editor .cm-table-wrap {
+      contain: inline-size;
+      margin: 0 0 0 calc(6px - 2em);
+      padding-right: 6px;
+      padding-top: 1.5em;
+      padding-bottom: 0.75em;
+      overflow: auto hidden;
+    }
+    @media (max-width: 48em) {
+      .cm-editor-host .cm-editor .cm-table-wrap {
+        margin-left: -18px;
+        padding-left: 24px;
+      }
+    }
+    .cm-editor-host .cm-editor .cm-table-widget {
+      table-layout: auto;
       border-collapse: separate;
       border-spacing: 0;
-      border: 1px solid var(--cds-border-subtle-02);
-      border-radius: var(--mantine-radius-md);
-      overflow: hidden;
     }
-    .cm-editor-host .cm-table-widget th,
-    .cm-editor-host .cm-table-widget td {
-      border: 0;
-      border-right: 1px solid var(--cds-border-subtle-02);
-      border-bottom: 1px solid var(--cds-border-subtle-02);
+    .cm-editor-host .cm-editor .cm-table-widget :is(th, td) {
+      min-width: 5em;
+      height: 2.6em;
+      padding: 8px 16px;
+      border: solid var(--border);
+      border-width: 0 1px 1px 0;
+      font-size: var(--size-table);
+      line-height: 1.55;
+      word-break: normal;
+      overflow-wrap: break-word;
     }
-    .cm-editor-host .cm-table-widget tr > :last-child {
+    .cm-editor-host .cm-editor .cm-table-widget th {
+      border-bottom-color: var(--border-strong);
+      background: none;
+      color: var(--muted);
+      font-size: var(--size-table-head);
+      font-weight: 600;
+    }
+    .cm-editor-host .cm-editor .cm-table-widget tr > :first-child {
+      padding-left: 0;
+    }
+    .cm-editor-host .cm-editor .cm-table-widget tr > :last-child {
+      padding-right: 0;
       border-right: 0;
     }
-    .cm-editor-host .cm-table-widget tbody tr:last-child td {
+    .cm-editor-host .cm-editor .cm-table-widget tbody tr:last-child td {
       border-bottom: 0;
     }
     .cm-editor-host .cm-table-inserter::before {
@@ -234,7 +304,7 @@ export const globals = css`
       display: flex;
       justify-content: center;
       padding: 12px;
-      border-radius: var(--mantine-radius-md);
+      border-radius: var(--radius-block);
       cursor: pointer;
     }
     .cm-editor-host .relay-svg-block img {
@@ -242,7 +312,7 @@ export const globals = css`
       height: auto;
     }
     .cm-editor-host .relay-svg-block[data-error] {
-      color: var(--mantine-color-red-text);
+      color: var(--danger);
     }
     .cm-editor-host .cm-link {
       cursor: pointer;
@@ -268,19 +338,38 @@ export const globals = css`
       --relay-link-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2c2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2a4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0c-2.4-1.6-3.5-1.3-3.5-1.3a4.2 4.2 0 0 0-.1 3.2a4.6 4.6 0 0 0-1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6.6-.6 1.2-.5 2v3.5'/%3E%3C/svg%3E");
     }
     .relay-heading-placeholder {
-      color: var(--mantine-color-dimmed);
+      color: var(--muted);
       opacity: 0.55;
       pointer-events: none;
       user-select: none;
     }
+    .relay-task-done {
+      text-decoration: line-through;
+    }
     .relay-comment {
-      border-radius: var(--mantine-radius-sm);
+      background: var(--mark);
+      border-bottom: 2px solid var(--mark-edge);
+      border-radius: 2px;
     }
     .relay-comment--active {
-      background: var(--relay-mark-active);
+      background: var(--mark-active);
+    }
+    .cm-editor-host .cm-editor .cm-table-widget .relay-comment-cell {
+      background: var(--mark);
+      box-shadow: inset 0 -2px var(--mark-edge);
+    }
+    .cm-editor-host .cm-editor .cm-table-widget .relay-comment-cell--active {
+      background: var(--mark-active);
+    }
+    .cm-editor-host
+      .cm-editor
+      .cm-table-widget
+      :is(.cm-table-cell--selected, .cm-table-cell--hover, .cm-table-cell--commenting) {
+      background: var(--selection);
     }
     .relay-comment--draft {
-      background: rgba(64, 192, 87, 0.35);
+      background: var(--mark-draft);
+      border-bottom-color: var(--accent);
     }
   }
 `
