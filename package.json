@@ -19,7 +19,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
-    "lint": "oxlint --deny-warnings --report-unused-disable-directives",
+    "lint": "oxlint --format=default --deny-warnings --report-unused-disable-directives",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm format:check",
     "e2e": "node e2e/prepare.mjs && playwright test"
   },
