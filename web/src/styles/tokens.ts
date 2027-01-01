@@ -24,6 +24,8 @@ export const tokens = css`
       --warning-soft: #fff8e0;
       --code-block: rgb(72 88 55 / 0.06);
       --code-chip: rgb(25 55 15 / 0.1);
+      --diff-added: rgb(30 160 80 / 0.16);
+      --diff-removed: rgb(220 50 40 / 0.13);
       --selection: #c3e3d1;
       --mark: rgb(255 215 58 / 0.3);
       --mark-edge: #e0b200;
@@ -77,6 +79,8 @@ export const tokens = css`
       --warning-soft: #332c12;
       --code-block: rgb(157 177 158 / 0.06);
       --code-chip: rgb(164 187 175 / 0.1);
+      --diff-added: rgb(60 190 110 / 0.2);
+      --diff-removed: rgb(240 90 80 / 0.2);
       --selection: #2c5a43;
       --mark: rgb(191 147 8 / 0.3);
       --mark-active: rgb(190 153 19 / 0.5);
