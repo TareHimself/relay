@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 export const MAX_TAGS = 20
-const MAX_TAG_LENGTH = 40
+export const MAX_TAG_LENGTH = 40
 
 export function normalizeTag(input: string): string | null {
   const segments = input

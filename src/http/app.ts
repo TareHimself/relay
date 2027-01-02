@@ -254,7 +254,7 @@ export function createApp(store: RelayStore) {
     })
   })
   api.get('/projects/:projectId/pages', (c) =>
-    c.json(workspace(c).listPages(c.req.param('projectId'))),
+    c.json(workspace(c).listPages(c.req.param('projectId'), { tag: c.req.query('tag') })),
   )
   api.post('/projects/:projectId/pages', async (c) => {
     const input = pageInput.parse(await c.req.json())
@@ -274,6 +274,7 @@ export function createApp(store: RelayStore) {
       await workspace(c).readPage(c.req.param('pageId'), {
         sinceRevision: c.req.query('sinceRevision'),
         includeBody: c.req.query('includeBody') !== 'false',
+        section: c.req.query('section'),
       }),
     ),
   )

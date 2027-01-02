@@ -16,12 +16,10 @@
     "max-lines-per-function": 101
   },
   "src/mcp/mcp.test.ts": {
-    "max-lines": 432,
-    "max-lines-per-function": 327
+    "max-lines-per-function": 295
   },
   "src/mcp/server.ts": {
-    "max-lines": 438,
-    "max-lines-per-function": 368
+    "max-lines-per-function": 299
   },
   "src/store/backup.test.ts": {
     "max-lines-per-function": 182

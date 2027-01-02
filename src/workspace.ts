@@ -4,7 +4,8 @@ import { StoreError } from './core/errors'
 import { exportFileName, exportMarkdown } from './core/export'
 import { buildZip } from './core/zip'
 import { markdownSupportSummary } from './shared/markdownSupport'
-import { outlineOf } from './core/sections'
+import { outlineOf, sectionOf } from './core/sections'
+import { isWaitingFor } from './core/threads'
 import type {
   HistoryEntry,
   OutlineEntry,
@@ -16,7 +17,7 @@ import type {
 } from './shared/pages'
 import type { Thread, ThreadStatus } from './shared/threads'
 import { searchKindSchema, type SearchHit, type SearchKind } from './shared/search'
-import type { TagCount } from './shared/tags'
+import { hasTag, MAX_TAG_LENGTH, normalizeTag, type TagCount } from './shared/tags'
 import type { HistoryQuery, PageChange, RelayStore } from './store/relay-store'
 import type { PageThread } from './store/thread-service'
 
@@ -34,6 +35,8 @@ export interface ThreadOptions {
   to?: string[]
 }
 
+const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u
+
 export type PageMetadata = Omit<Page, 'body' | 'excerpt'>
 
 export function pageMetadata({ body: _body, excerpt: _excerpt, ...metadata }: Page): PageMetadata {
@@ -42,6 +45,7 @@ export function pageMetadata({ body: _body, excerpt: _excerpt, ...metadata }: Pa
 
 export type PageRead =
   | (Page & { outline: OutlineEntry[] })
+  | (PageMetadata & { outline: OutlineEntry[]; section: string; body: string })
   | (PageMetadata & { outline: OutlineEntry[] })
   | { id: string; revision: string; unchanged: true }
 
@@ -141,9 +145,18 @@ export class Workspace {
     return this.store.setProjectDescription(id, description, this.access.actor)
   }
 
-  listPages(projectId: string): PageSummary[] {
+  listPages(projectId: string, filter: { tag?: string | undefined } = {}): PageSummary[] {
     this.access.project(projectId)
-    return this.store.listPages(projectId)
+    const pages = this.store.listPages(projectId)
+    if (filter.tag === undefined) return pages
+    const tag = normalizeTag(filter.tag)
+    if (!tag || !HAS_LETTER_OR_DIGIT.test(tag)) {
+      throw new StoreError(
+        'invalid',
+        `Invalid tag "${filter.tag}". A tag needs a letter or digit and can have up to ${MAX_TAG_LENGTH} characters, for example plan or plan/done`,
+      )
+    }
+    return pages.filter((page) => hasTag(page.tags, tag))
   }
 
   createPage(projectId: string, title: string, body: string, tags: readonly string[] = []): Page {
@@ -164,14 +177,25 @@ export class Workspace {
 
   readPage(
     id: string,
-    options: { sinceRevision?: string | undefined; includeBody?: boolean | undefined } = {},
+    options: {
+      sinceRevision?: string | undefined
+      includeBody?: boolean | undefined
+      section?: string | undefined
+    } = {},
   ): PageRead {
+    if (options.section !== undefined && options.includeBody === false) {
+      throw new StoreError('invalid', 'Pass either section or includeBody: false, not both')
+    }
     this.access.page(id)
     const page = this.store.readPage(id)
     if (options.sinceRevision && options.sinceRevision === page.revision) {
       return { id: page.id, revision: page.revision, unchanged: true }
     }
     const outline = outlineOf(page.body)
+    if (options.section !== undefined) {
+      const body = sectionOf(page.body, options.section)
+      return { ...pageMetadata(page), outline, section: options.section, body }
+    }
     return options.includeBody === false ? { ...pageMetadata(page), outline } : { ...page, outline }
   }
 
@@ -264,6 +288,14 @@ export class Workspace {
       ...filter,
       projectId: this.access.projectFilter(filter.projectId),
     })
+  }
+
+  threadsWaitingForMe(projectId?: string): PageThread[] {
+    const known = new Set(this.people().map((person) => person.handle.toLowerCase()))
+    const reopenings = this.store.threads.reopenings(this.access.projectFilter(projectId))
+    return this.listThreads({ projectId, status: 'open' }).filter((thread) =>
+      isWaitingFor(thread, this.access.actor, known, reopenings),
+    )
   }
 
   createThread(pageId: string, body: string, options: ThreadOptions = {}): Thread {

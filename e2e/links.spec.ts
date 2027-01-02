@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ORIGIN, openDoc, seed } from './helpers'
+import { mcpClient, mintScopedToken, openDoc, ORIGIN, seed } from './helpers'
 
 async function realClick(page: Page, selector: string, text: string) {
   const box = await page.locator(selector, { hasText: text }).first().boundingBox()
@@ -62,6 +62,24 @@ test.describe('links', () => {
     await openDoc(page, project.id, pages[1]!.id)
     await realClick(page, '.cm-link', 'there')
     await expect(page).toHaveURL(new RegExp(`/docs/${target.id}$`))
+    await expect(page.locator('.cm-content')).toContainText('target body')
+  })
+
+  test('a link written the way markdown_support says opens the other page', async ({ page }) => {
+    const { project, pages } = await seed(page, [
+      { title: 'Target', body: 'target body' },
+      { title: 'Source', body: 'empty' },
+    ])
+    const agent = mcpClient(page, await mintScopedToken(page, { name: 'linker', scope: 'write' }))
+    const { supported } = (await agent.call('markdown_support')).data as {
+      supported: { feature: string; syntax: string }[]
+    }
+    const rule = supported.find((item) => item.feature === 'Links to other pages')!.syntax
+    expect(rule).toContain('[text](/doc/<page id>)')
+    const link = '[text](/doc/<page id>)'.replace('<page id>', pages[0]!.id)
+    await agent.call('edit_page', { id: pages[1]!.id, body: `go ${link}` })
+    await openDoc(page, project.id, pages[1]!.id)
+    await realClick(page, '.cm-link', 'text')
     await expect(page.locator('.cm-content')).toContainText('target body')
   })
 

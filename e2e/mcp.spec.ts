@@ -149,7 +149,7 @@ test('comments: agent comments on text, replies and resolves, human sees the thr
 
   const resolved = await agent.call('resolve', { threadId: thread.data.id })
   expect(resolved.data.status).toBe('resolved')
-  const open = await agent.call('open_threads', {})
+  const open = await agent.call('open_threads', { all: true })
   expect(JSON.stringify(open.data)).not.toContain('Please tighten this wording.')
 })
 
