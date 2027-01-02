@@ -90,6 +90,32 @@ export function addMessage(
   }
 }
 
+export interface Reopening {
+  id: string
+  threadId: string
+  actor: string
+}
+
+export function isWaitingFor(
+  thread: Thread,
+  handle: string,
+  knownHandles: ReadonlySet<string>,
+  reopenings: readonly Reopening[],
+): boolean {
+  const name = handle.toLowerCase()
+  const namesNobody = !thread.to.some((to) => knownHandles.has(to))
+  const authors = thread.messages.map((message) => message.author.toLowerCase())
+  const concerns = namesNobody || thread.to.includes(name) || authors.includes(name)
+  const lastMessageId = thread.messages.at(-1)?.id ?? ''
+  const reopenedByOthers = reopenings.some(
+    (reopening) =>
+      reopening.threadId === thread.id &&
+      reopening.actor.toLowerCase() !== name &&
+      reopening.id > lastMessageId,
+  )
+  return concerns && (authors.at(-1) !== name || reopenedByOthers)
+}
+
 export function editMessage(
   thread: Thread,
   messageId: string,

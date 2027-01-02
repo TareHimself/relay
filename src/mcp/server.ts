@@ -1,7 +1,5 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
-import { StoreError } from '../core/errors'
 import type { Page } from '../shared/pages'
 import {
   editInput,
@@ -9,29 +7,12 @@ import {
   projectInput,
   renamePageInput,
   renameProjectInput,
-  threadInput,
 } from '../shared/requests'
-import { threadStatusSchema } from '../shared/threads'
 import { MARKDOWN_SUPPORT } from '../shared/markdownSupport'
 import { MARK_END, MARK_START } from '../store/search'
 import { pageMetadata, type Workspace } from '../workspace'
-
-function result(value: unknown, isError = false): CallToolResult {
-  const content = [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }]
-  return isError ? { content, isError: true } : { content }
-}
-
-async function respond(work: () => unknown): Promise<CallToolResult> {
-  try {
-    return result(await work())
-  } catch (error) {
-    if (error instanceof StoreError) {
-      return result({ error: error.code, message: error.message, details: error.details }, true)
-    }
-    console.error(error)
-    return result({ error: 'internal', message: 'Internal server error' }, true)
-  }
-}
+import { respond } from './respond'
+import { registerThreadTools } from './thread-tools'
 
 const includeBodyFlag = z
   .boolean()
@@ -64,7 +45,7 @@ export function createMcpServer(workspace: Workspace): McpServer {
       description:
         'List the markdown features pages can use (tables, mermaid, math, images and more) and what is not supported. Call this before asking whether something renders.',
     },
-    () => result(MARKDOWN_SUPPORT),
+    () => respond(() => MARKDOWN_SUPPORT),
   )
 
   server.registerTool(
@@ -108,10 +89,22 @@ export function createMcpServer(workspace: Workspace): McpServer {
     'list_pages',
     {
       title: 'List pages',
-      description: 'List the pages in a project (id, title, url, revision, tags, preview).',
-      inputSchema: { projectId: z.string() },
+      description:
+        'List the pages in a project (id, title, url, revision, updatedAt, tags). Pass tag to get ' +
+        'only pages with that tag (plan also finds plan/done). Pass includeExcerpts to get a ' +
+        'short preview of each page too.',
+      inputSchema: {
+        projectId: z.string(),
+        tag: z.string().optional(),
+        includeExcerpts: z.boolean().optional(),
+      },
     },
-    ({ projectId }) => respond(() => workspace.listPages(projectId)),
+    ({ projectId, tag, includeExcerpts }) =>
+      respond(() =>
+        workspace
+          .listPages(projectId, { tag })
+          .map(({ excerpt, ...page }) => (includeExcerpts ? { ...page, excerpt } : page)),
+      ),
   )
 
   server.registerTool(
@@ -123,15 +116,18 @@ export function createMcpServer(workspace: Workspace): McpServer {
         'frontmatter) and outline (each heading as { text, level, id }; use the text as an ' +
         'edit_page section). Pass sinceRevision (from an earlier read) to get { unchanged: true } ' +
         'instead of the full page when nothing changed. Pass includeBody: false to get only ' +
-        'metadata and outline.',
+        'metadata and outline. Pass section (a heading text from the outline) to get only that ' +
+        'heading and the text under it, up to the next heading of the same or higher level. ' +
+        'edit_page keeps the heading, so leave it out of the text you send back.',
       inputSchema: {
         id: z.string(),
         sinceRevision: z.string().optional(),
         includeBody: z.boolean().optional(),
+        section: z.string().optional(),
       },
     },
-    ({ id, sinceRevision, includeBody }) =>
-      respond(() => workspace.readPage(id, { sinceRevision, includeBody })),
+    ({ id, sinceRevision, includeBody, section }) =>
+      respond(() => workspace.readPage(id, { sinceRevision, includeBody, section })),
   )
 
   server.registerTool(
@@ -230,72 +226,7 @@ export function createMcpServer(workspace: Workspace): McpServer {
       ),
   )
 
-  server.registerTool(
-    'read_threads',
-    {
-      title: 'Read threads',
-      description: 'List every comment thread on a page, including resolved ones.',
-      inputSchema: { pageId: z.string() },
-    },
-    ({ pageId }) => respond(() => workspace.listPageThreads(pageId)),
-  )
-
-  server.registerTool(
-    'open_threads',
-    {
-      title: 'Open threads',
-      description:
-        "List comment threads that need attention (status defaults to 'open'). Pass to with your own " +
-        'name to see only threads addressed to you, and projectId to narrow to one project.',
-      inputSchema: {
-        to: z.string().optional(),
-        projectId: z.string().optional(),
-        status: threadStatusSchema.optional(),
-      },
-    },
-    ({ to, projectId, status }) => respond(() => workspace.listThreads({ to, projectId, status })),
-  )
-
-  server.registerTool(
-    'reply',
-    {
-      title: 'Reply',
-      description:
-        'Reply to a comment thread. A reply from an addressed agent marks the thread answered.',
-      inputSchema: { threadId: z.string(), body: z.string().min(1) },
-    },
-    ({ threadId, body }) => respond(() => workspace.reply(threadId, body)),
-  )
-
-  server.registerTool(
-    'resolve',
-    {
-      title: 'Resolve thread',
-      description: 'Mark a comment thread resolved.',
-      inputSchema: { threadId: z.string() },
-    },
-    ({ threadId }) => respond(() => workspace.resolve(threadId)),
-  )
-
-  server.registerTool(
-    'comment',
-    {
-      title: 'Comment',
-      description:
-        'Start a comment thread. With anchorText (text that appears in the page) the thread is ' +
-        'attached to that text; without it, it is a page-level comment. Write @name in the body, or ' +
-        'pass to, to address someone.',
-      inputSchema: { pageId: z.string(), ...threadInput.shape },
-    },
-    ({ pageId, body, anchorText, context, to }) =>
-      respond(() =>
-        workspace.createThread(pageId, body, {
-          ...(anchorText === undefined ? {} : { anchorText }),
-          ...(context === undefined ? {} : { context }),
-          ...(to === undefined ? {} : { to }),
-        }),
-      ),
-  )
+  registerThreadTools(server, workspace)
 
   server.registerTool(
     'history',

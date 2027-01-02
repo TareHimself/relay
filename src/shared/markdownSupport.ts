@@ -32,6 +32,11 @@ export const MARKDOWN_SUPPORT = {
     { feature: 'Footnotes', syntax: 'text[^1] with [^1]: note' },
     { feature: 'Links', syntax: '[text](https://example.com)' },
     {
+      feature: 'Links to other pages',
+      syntax:
+        '[text](/doc/<page id>). Leave out the host, so the link works on every address Relay runs on.',
+    },
+    {
       feature: 'Images',
       syntax:
         '![alt](https://host/img.png), including .svg URLs and data:image/svg+xml URIs (URL-encode the SVG)',

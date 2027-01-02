@@ -9,6 +9,7 @@ import {
   removeMessage,
   startThread,
   type AnchorContext,
+  type Reopening,
   type Thread,
   type ThreadStatus,
 } from '../core/threads'
@@ -38,6 +39,7 @@ interface ThreadFilter {
 type ThreadRow = typeof schema.threads.$inferSelect
 type MessageRow = typeof schema.messages.$inferSelect
 
+const REOPENED = 'comment.reopened'
 const MAX_ANCHOR = 2000
 const MAX_CONTEXT = 200
 
@@ -106,6 +108,25 @@ export class ThreadService {
       pageId: wanted[index]!.pageId,
       projectId: wanted[index]!.projectId,
     }))
+  }
+
+  reopenings(projectId?: string): Reopening[] {
+    return this.host.orm
+      .select({
+        id: schema.events.id,
+        threadId: schema.threads.id,
+        actor: schema.events.actor,
+      })
+      .from(schema.events)
+      .innerJoin(schema.threads, eq(schema.threads.id, schema.events.threadId))
+      .where(
+        and(
+          eq(schema.events.type, REOPENED),
+          eq(schema.threads.status, 'open'),
+          projectId ? eq(schema.threads.projectId, projectId) : undefined,
+        ),
+      )
+      .all()
   }
 
   create(
@@ -228,9 +249,7 @@ export class ThreadService {
       if (current.status !== 'resolved') return { thread: current, events: [] }
       return {
         thread: { ...current, status: 'open' },
-        events: [
-          newEvent('comment.reopened', actor, page.projectId, { pageId: page.id, threadId }),
-        ],
+        events: [newEvent(REOPENED, actor, page.projectId, { pageId: page.id, threadId })],
       }
     })
   }

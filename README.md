@@ -91,14 +91,16 @@ Older Relay versions kept pages in a git repository at `DATA_DIR/projects`. If t
 - Writes accept only the markdown body. A body that starts with Relay frontmatter (`id`, `title` or `tags` keys) is rejected.
 - `edit_page` takes `edits` (`{ find, replace }` or `{ section, replace }`) **or** `body` (replace the whole body, keeping the id, history and threads). Pass `ifRevision` to refuse the change if the page moved.
 - `rename_page` changes a page's title (its id, history and comment threads stay). `rename_project` changes a project's display name; `set_project_description` changes its description.
-- `read_page` returns `body` and an `outline` of headings; `includeBody: false` returns metadata and outline only.
+- `read_page` returns `body` and an `outline` of headings; `includeBody: false` returns metadata and outline only, and `section` returns one heading with the text under it.
+- `list_pages` returns no previews unless `includeExcerpts` is set. `tag` returns only the pages with that tag (`plan` also finds `plan/done`).
+- `open_threads` returns the open threads waiting for the caller: someone else wrote the last message or reopened the thread after the caller's last message, and the thread names the caller, names nobody, or the caller has written in it. `all: true` returns every open thread, and `to` returns the threads that name one person.
 - `create_page`, `edit_page`, `set_tags` and `rename_page` return metadata only (`id`, `url`, `revision`, `updatedAt`, `tags`) unless `includeBody` is set. `url` is a short link (`/doc/<id>`, page ids are unique on their own) that the web app resolves and forwards to the page's real location — relative by default, so it's correct under any host Relay is reachable at; set `PUBLIC_URL` to get an absolute, clickable link instead (worth it once Relay has one settled address, e.g. behind Tailscale).
 
 ## Agents (MCP)
 
 Create an API token in the UI (Settings), then point an MCP client at `http://<host>:<port>/mcp` with the header `Authorization: Bearer rly_...`. Tokens are read or write scoped and can be limited to one project. Tools: `whoami`, `markdown_support`, `list_projects`, `create_project`, `rename_project`, `set_project_description`, `list_pages`, `read_page`, `create_page`, `edit_page`, `rename_page`, `set_tags`, `list_tags`, `search`, `history`, `diff`, `read_version`, `restore_version`, `delete_page`, `read_threads`, `open_threads`, `comment`, `reply`, `resolve`, `poll_events`.
 
-The same operations are available over REST under `/api` (Bearer token or session cookie).
+The same operations are available over REST under `/api` (Bearer token or session cookie). Over REST, the page list always has previews, and `GET /api/threads` returns every open thread.
 
 Export: a page downloads as `.md` from its menu (`GET /api/pages/:id/export`), and a project exports as a `.zip` of `.md` files, either all pages or a selection (`GET /api/projects/:id/export?ids=a,b`).
 

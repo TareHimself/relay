@@ -47,23 +47,50 @@ export function outlineOf(markdown: string): OutlineEntry[] {
   })
 }
 
-export function replaceSection(markdown: string, heading: string, replace: string): string {
-  const wanted = heading.replace(/^#{1,6}\s*/, '').trim()
-  if (!wanted) throw new StoreError('invalid', 'Section heading cannot be empty')
+type SectionLookup =
+  | { found: true; target: Heading; next: Heading | undefined }
+  | { found: false; code: 'missing' | 'repeated'; message: string }
+
+function findSection(markdown: string, heading: string): SectionLookup {
   const all = headingsOf(markdown)
-  const matches = all.filter((candidate) => candidate.text === wanted)
-  const target = matches[0]
+  const asWritten = heading.trim()
+  const wanted = all.some((candidate) => candidate.text === asWritten)
+    ? asWritten
+    : asWritten.replace(/^#{1,6}\s*/, '')
+  if (!wanted) throw new StoreError('invalid', 'Section heading cannot be empty')
+  const [target, ...others] = all.filter((candidate) => candidate.text === wanted)
   if (!target) {
-    throw new StoreError('conflict', `Section "${wanted}" not found`, { current: markdown })
+    return { found: false, code: 'missing', message: `Section "${wanted}" not found` }
   }
-  if (matches.length > 1) {
-    throw new StoreError('ambiguous', `Section "${wanted}" occurs more than once`, {
-      current: markdown,
-    })
+  if (others.length > 0) {
+    return {
+      found: false,
+      code: 'repeated',
+      message: `Section "${wanted}" occurs more than once`,
+    }
   }
   const next = all.find(
     (candidate) => candidate.start > target.start && candidate.level <= target.level,
   )
+  return { found: true, target, next }
+}
+
+export function sectionOf(markdown: string, heading: string): string {
+  const section = findSection(markdown, heading)
+  if (!section.found) {
+    throw new StoreError(section.code === 'missing' ? 'not_found' : 'ambiguous', section.message)
+  }
+  return markdown.slice(section.target.start, section.next?.start).trimEnd()
+}
+
+export function replaceSection(markdown: string, heading: string, replace: string): string {
+  const section = findSection(markdown, heading)
+  if (!section.found) {
+    throw new StoreError(section.code === 'missing' ? 'conflict' : 'ambiguous', section.message, {
+      current: markdown,
+    })
+  }
+  const { target, next } = section
   const before = markdown.slice(0, target.end)
   const after = next ? markdown.slice(next.start) : ''
   const body = replace.replace(/^\n+|\n+$/g, '')
