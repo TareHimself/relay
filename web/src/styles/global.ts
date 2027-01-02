@@ -311,7 +311,7 @@ export const globals = css`
       inset: -4px -14px -4px -4px;
     }
     .cm-editor-host .cm-table-inserter--column::before {
-      inset: -4px -4px -14px -4px;
+      inset: -4px 0 -14px -4px;
     }
     .cm-editor-host .relay-svg-block {
       display: flex;
